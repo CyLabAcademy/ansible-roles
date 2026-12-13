@@ -51,8 +51,8 @@ from the existing zot CA under a new CN (cork's `gen-docker-certs.sh` with
 
 | Name | Description | Default |
 | --- | --- | --- |
-| zot_version | Upstream zot release tag to install. | `v2.1.22` |
-| zot_checksums | sha256 of each release asset, by version and architecture, from the release's `checksums.sha256.txt`. The download is always verified: a `zot_version` with no entry here (and no `zot_checksum`) fails the play. | entries for `v2.1.22` |
+| zot_version | Upstream zot release tag to install. | `v2.1.24` |
+| zot_checksums | sha256 of each release asset, by version and architecture, from the release's `checksums.sha256.txt`. The download is always verified: a `zot_version` with no entry here (and no `zot_checksum`) fails the play. | entries for `v2.1.24` |
 | zot_checksum | Overrides `zot_checksums`, e.g. `sha256:...`, for a version the role does not list. | `""` |
 | zot_allow_downgrade | Allow installing a release older than the one installed. Off, the role fails instead. | `false` |
 | zot_service_enabled | Whether to run zot as a systemd service. | `true` |

@@ -1,13 +1,13 @@
 ---
-zot_version: "v2.1.23"
+zot_version: "v2.1.24"
 
 # sha256 of each release asset, from the release's checksums.sha256.txt. Raising
 # zot_version means adding its entry here; a version with no entry fails the play
 # rather than installing unverified.
 zot_checksums:
-  v2.1.23:
-    amd64: "sha256:1f6bab0b9eee426d0785de701ff510df5c02bdb8d7287494a582634abfc5d638"
-    arm64: "sha256:b66d90c4641173c12e5af91357b23d716b345228b093bf0c73b5b9d51d6cc1ff"
+  v2.1.24:
+    amd64: "sha256:7492e83683ed74ec5ca1b62217a96d0f1ed281b78d13249fabffed4d4dabb1fa"
+    arm64: "sha256:274b2999fe584d44a8bd004ad60450141d07edbe8763dd840e5daa17dc5776e4"
 # Overrides zot_checksums, for a version the role does not list.
 zot_checksum: ""
 
