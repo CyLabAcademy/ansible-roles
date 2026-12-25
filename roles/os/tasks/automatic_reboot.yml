@@ -1,0 +1,62 @@
+---
+
+# unattended-upgrades installs new kernels but leaves the reboot to a person.
+# Its own Automatic-Reboot has no delay, so hosts that cover for each other
+# would all take a bad kernel on the same day.
+
+- name: Reboot when an update needs it
+  when: automatic_reboot_time is not none
+  block:
+    # Unquoted, YAML reads 22:30 as the number 1350.
+    - name: Check the automatic reboot settings
+      ansible.builtin.assert:
+        that:
+          - automatic_reboot_time is string
+          - automatic_reboot_time is match('^([01][0-9]|2[0-3]):[0-5][0-9]$')
+          - automatic_reboot_delay_days is integer
+          - automatic_reboot_delay_days >= 0
+        fail_msg: >-
+          automatic_reboot_time must be a quoted 24-hour time such as "22:30", not '{{ automatic_reboot_time }}',
+          and automatic_reboot_delay_days a whole number, not '{{ automatic_reboot_delay_days }}'
+        quiet: yes
+
+    - name: Read the machine-id
+      ansible.builtin.slurp:
+        src: /etc/machine-id
+      register: machine_id_file
+
+    - name: Install the automatic reboot units
+      ansible.builtin.template:
+        src: "{{ item }}.j2"
+        dest: "/etc/systemd/system/{{ item }}"
+        mode: '0644'
+      loop: [automatic-reboot.service, automatic-reboot.timer]
+      register: automatic_reboot_units
+
+    - name: Start the automatic reboot timer
+      ansible.builtin.systemd_service:
+        name: automatic-reboot.timer
+        state: "{{ 'restarted' if automatic_reboot_units is changed else 'started' }}"
+        enabled: yes
+        daemon_reload: "{{ automatic_reboot_units is changed }}"
+
+- name: Leave reboots to a person
+  when: automatic_reboot_time is none
+  block:
+    - name: Look for the automatic reboot timer
+      ansible.builtin.stat:
+        path: /etc/systemd/system/automatic-reboot.timer
+      register: automatic_reboot_timer
+
+    - name: Stop the automatic reboot timer
+      ansible.builtin.systemd_service:
+        name: automatic-reboot.timer
+        state: stopped
+        enabled: no
+      when: automatic_reboot_timer.stat.exists
+
+    - name: Remove the automatic reboot units
+      ansible.builtin.file:
+        path: "/etc/systemd/system/{{ item }}"
+        state: absent
+      loop: [automatic-reboot.timer, automatic-reboot.service]
