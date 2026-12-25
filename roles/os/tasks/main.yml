@@ -12,6 +12,11 @@
     apply:
       become: yes
 
+- ansible.builtin.include_tasks: automatic_reboot.yml
+  args:
+    apply:
+      become: yes
+
 - ansible.builtin.include_tasks: journald.yml
   args:
     apply:

@@ -1,0 +1,14 @@
+# Managed by Ansible.
+[Unit]
+Description=Reboot if an installed update needs it
+ConditionPathExists=/run/reboot-required
+# This host's machine-id: one started from its image does not reboot.
+ConditionHost={{ machine_id_file.content | b64decode | trim }}
+
+[Service]
+Type=oneshot
+{% if automatic_reboot_delay_days | int > 0 %}
+# Pending for at least {{ automatic_reboot_delay_days }} day(s), as of the last update that asked.
+ExecCondition=/bin/sh -c 'find /run/reboot-required -mmin +{{ automatic_reboot_delay_days | int * 1440 }} | grep -q .'
+{% endif %}
+ExecStart=/usr/bin/systemctl reboot

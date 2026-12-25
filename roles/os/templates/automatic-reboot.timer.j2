@@ -1,0 +1,9 @@
+# Managed by Ansible.
+[Unit]
+Description=Daily check for an update that needs a reboot
+
+[Timer]
+OnCalendar=*-*-* {{ automatic_reboot_time }} UTC
+
+[Install]
+WantedBy=timers.target
